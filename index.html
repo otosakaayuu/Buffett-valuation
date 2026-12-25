@@ -174,6 +174,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
   <div class="logo-block">
     <div class="eyebrow">Berkshire 2.0 · Valuation Engine Pro + Sector Intelligence</div>
     <h1>The <span>Oracle's</span> Framework</h1>
+    <div style="font-size:10px;color:var(--dim)" id="app-ver"></div>
   </div>
   <div class="gauge-wrap">
     <div class="gauge-item"><div class="gauge-label">Business</div><div class="gauge-val" id="t-biz" style="color:var(--dim)">—</div></div>
@@ -390,6 +391,14 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
     <div class="res-row"><span class="res-key">Owner Earnings / tahun</span><span class="res-val big" id="oe-val" style="color:var(--gold)">—</span></div>
     <div class="res-row"><span class="res-key">Capital Intensity</span><span class="res-val" id="oe-intensity">—</span></div>
   </div>
+  <div class="card" id="bank-box" style="display:none">
+    <div class="field-name" style="color:var(--gold)">Mode bank — laba yang bisa dibagikan dihitung otomatis</div>
+    <p style="font-size:12px;color:var(--dim);margin:6px 0">Bank harus menahan sebagian laba untuk menjaga modal supaya kreditnya bisa tumbuh. Jadi arus kas untuk pemegang saham = laba bersih × (1 − growth ÷ ROE). D&amp;A, CapEx, dan modal kerja di atas tidak dipakai. ROE diambil dari Step 01.</p>
+    <div class="field"><div class="field-hd"><span class="field-name">ROE jangka panjang setelah tahun ke-10 (%) — opsional</span></div><input type="number" id="roe-lt" placeholder="kosong = pakai ROE Step 01" oninput="calcAll()"></div>
+    <div class="res-row"><span class="res-key">Bagian laba dibagikan (fase 1)</span><span class="res-val" id="bk-p1">—</span></div>
+    <div class="res-row"><span class="res-key">Bagian laba dibagikan (setelah tahun 10)</span><span class="res-val" id="bk-pt">—</span></div>
+    <div id="bk-msg" style="font-size:12px;color:var(--red,#d66)"></div>
+  </div>
   <div class="section-lbl">DCF Parameters — Two-Stage Growth</div>
   <div class="grid-2">
     <div class="field"><div class="field-hd"><span class="field-name">⑧ Growth Rate Fase 1 (Tahun 1–10)</span><span class="fval" id="g1-show">10%</span></div><input type="range" min="1" max="30" value="10" id="g1" oninput="calcAll()"><div class="range-lbl"><span>1%</span><span>30%</span></div></div>
@@ -406,7 +415,9 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
     <div class="res-row"><span class="res-key">DCF Phase (Tahun 1–10)</span><span class="res-val" id="iv-dcf">—</span></div>
     <div class="res-row"><span class="res-key">Terminal Value (after yr 10)</span><span class="res-val" id="iv-term">—</span></div>
     <div class="res-row"><span class="res-key">Terminal % of Total IV</span><span class="res-val" id="iv-termpct">—</span></div>
+    <p id="iv-plain" style="font-size:12px;color:var(--dim);margin-top:8px"></p>
   </div>
+  <div class="btn-row"><button class="btn btn-gold" type="button" onclick="loadBBCA()">Isi contoh BBCA (data laporan 2025)</button></div>
   <div class="chart-wrap"><div class="chart-title">📊 DCF Decomposition — Kontribusi Per Tahun</div><canvas id="dcf-chart" class="chart-canvas"></canvas></div>
   <div class="tip info"><strong>Buffett rule:</strong> Jika Terminal Value melebihi 75% dari total IV, kamu sedang membayar terlalu banyak untuk ekspektasi masa depan yang penuh ketidakpastian.</div>
   <div class="btn-row">
@@ -757,7 +768,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
   <div class="eyebrow">Step 07 · Buffett's Exceptions &amp; Lessons</div>
   <div class="sec-title">Ketika Oracle melanggar aturannya sendiri</div>
   <div class="sec-desc">Buffett punya prinsip ketat — tapi ada momen di mana dia break rules-nya sendiri. Pelajari pola kemenangan dan kegagalannya.</div>
-  <div class="q-card"><div class="q-text">"But I'll make more mistakes in the future – you can bet on that."</div><div class="q-attr">— Warren Buffett · Surat Tahunan Berkshire 2007 (dikutip dari salinan surat)</div></div>
+  <div class="q-card"><div class="q-text">"But I'll make more mistakes in the future – you can bet on that."</div><div class="q-attr">— Warren Buffett · Surat Tahunan Berkshire 2007, hlm. 9 (berkshirehathaway.com/letters/2007ltr.pdf)</div></div>
   <div class="exc-grid">
     <div class="exc-card" onclick="toggleExc(this)">
       <div class="exc-header"><div class="exc-icon">🍎</div><div><div class="exc-co">Apple (2016 — sekarang)</div><div class="exc-sub">Broke: "No tech companies"</div></div><div class="exc-result"><div class="exc-badge badge-win">WIN: +$120B+</div></div></div>
@@ -769,11 +780,11 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
     </div>
     <div class="exc-card" onclick="toggleExc(this)">
       <div class="exc-header"><div class="exc-icon">🏭</div><div><div class="exc-co">Berkshire Hathaway Textile (1962)</div><div class="exc-sub">Cigar butt investing — biggest conceptual mistake</div></div><div class="exc-result"><div class="exc-badge badge-lesson">LESSON: $0 value</div></div></div>
-      <div class="exc-body"><div class="exc-q">"That move was a mistake – my mistake – and one that plagued us for two decades." — Surat Tahunan Berkshire 2024 (dikutip via Barchart)</div><div class="exc-lesson"><strong>Kesalahan konseptual terbesar:</strong> Beli bisnis sekarat hanya karena harganya sangat murah — "cigar butt investing" ala Ben Graham. <strong>Gagal karena:</strong> Industri tekstil AS tidak bisa compete dengan impor murah dari Asia. <strong>Pelajaran:</strong> Charlie Munger mengubah Buffett dari "beli bisnis mediocre dengan harga murah" menjadi "beli bisnis wonderful dengan harga fair." Tanpa kesalahan ini, tidak ada Berkshire modern.</div></div>
+      <div class="exc-body"><div class="exc-q">"That move was a mistake – my mistake – and one that plagued us for two decades." — Surat Tahunan Berkshire 2024, hlm. 5, konteks bisnis tekstil (berkshirehathaway.com/letters/2024ltr.pdf)</div><div class="exc-lesson"><strong>Kesalahan konseptual terbesar:</strong> Beli bisnis sekarat hanya karena harganya sangat murah — "cigar butt investing" ala Ben Graham. <strong>Gagal karena:</strong> Industri tekstil AS tidak bisa compete dengan impor murah dari Asia. <strong>Pelajaran:</strong> Charlie Munger mengubah Buffett dari "beli bisnis mediocre dengan harga murah" menjadi "beli bisnis wonderful dengan harga fair." Tanpa kesalahan ini, tidak ada Berkshire modern.</div></div>
     </div>
     <div class="exc-card" onclick="toggleExc(this)">
       <div class="exc-header"><div class="exc-icon">👟</div><div><div class="exc-co">Dexter Shoe Company (1993)</div><div class="exc-sub">Paid with Berkshire STOCK — compounded mistake</div></div><div class="exc-result"><div class="exc-badge badge-loss">LOSS: ~$3.5B real cost</div></div></div>
-      <div class="exc-body"><div class="exc-q">"a shoe business I bought in 1993 for $433 million in Berkshire stock [...] What I had assessed as durable competitive advantage vanished within a few years." — Surat Tahunan Berkshire 2007 (dikutip dari salinan surat)</div><div class="exc-lesson"><strong>Double mistake:</strong> Pertama, salah analisis moat — keunggulan kompetitif yang ia kira tahan lama hilang dalam beberapa tahun. Kedua, bayar dengan saham Berkshire yang terus naik nilainya. Menurut Buffett, biaya akhirnya bagi pemegang saham Berkshire bukan $400 juta melainkan $3,5 miliar (surat 2007). <strong>Pelajaran:</strong> Never pay for a failing business with shares of your best asset. Selalu verifikasi moat terhadap ancaman global competition.</div></div>
+      <div class="exc-body"><div class="exc-q">"Dexter ... for $433 million in Berkshire stock (25,203 shares of A) [...] What I had assessed as durable competitive advantage vanished within a few years." — Surat Tahunan Berkshire 2007, hlm. 9 (berkshirehathaway.com/letters/2007ltr.pdf)</div><div class="exc-lesson"><strong>Double mistake:</strong> Pertama, salah analisis moat — keunggulan kompetitif yang ia kira tahan lama hilang dalam beberapa tahun. Kedua, bayar dengan saham Berkshire yang terus naik nilainya. Menurut Buffett, biaya akhirnya bagi pemegang saham Berkshire bukan $400 juta melainkan $3,5 miliar (surat 2007). <strong>Pelajaran:</strong> Never pay for a failing business with shares of your best asset. Selalu verifikasi moat terhadap ancaman global competition.</div></div>
     </div>
     <div class="exc-card" onclick="toggleExc(this)">
       <div class="exc-header"><div class="exc-icon">📦</div><div><div class="exc-co">Amazon — tidak dibeli (1997–sekarang)</div><div class="exc-sub">Terbesar: bisnis luar biasa yang dilewatkan</div></div><div class="exc-result"><div class="exc-badge badge-miss">MISSED: 100,000%+ return</div></div></div>
@@ -853,7 +864,7 @@ const SECTOR_PROFILES = {
   consumer_brand:{label:'Consumer Brand',drMin:9,drMax:11,drNote:'Consumer brand: discount rate 9–11%. Cash flows sangat predictable. Terminal growth 3–4%.',oeNote:'',badges:{roe:'use',roic:'use',gm:'use',nm:'use',de:'use',fcf:'use'},notes:{roe:'',roic:'',gm:'',nm:'',de:'',fcf:''}},
   retail:{label:'Retail',drMin:10,drMax:12,drNote:'Retail: discount rate 10–12%. Lebih cyclical dari pure brand.',oeNote:'',badges:{roe:'use',roic:'use',gm:'mod',nm:'mod',de:'use',fcf:'use'},notes:{roe:'',roic:'',gm:'Retail gross margin biasanya lebih rendah: 20–40%. Bandingkan dengan peer sektor, bukan consumer brand.',nm:'Net margin retail tipis: 2–8%. Hypermart: 1–3%. Specialty retail: 5–12%.',de:'',fcf:''}},
   luxury:{label:'Luxury',drMin:9,drMax:10,drNote:'Luxury: discount rate 9–10%. Paling defensif. Terminal growth bisa 4–5% jika global brand.',oeNote:'',badges:{roe:'use',roic:'use',gm:'use',nm:'use',de:'use',fcf:'use'},notes:{roe:'Luxury ROE sangat tinggi: 25–40%+ karena capital-light + pricing power extreme.',roic:'',gm:'Luxury gross margin: 60–80%. <50% bukan true luxury.',nm:'',de:'',fcf:''}},
-  bank:{label:'Banking',drMin:11,drMax:13,drNote:'Bank Indonesia: discount rate 11–13% (country risk premium). Bank US/developed: 9–11%.',oeNote:'⚠️ Untuk bank, laba bersih tidak seluruhnya bisa diambil pemilik karena sebagian harus ditahan untuk menjaga rasio kecukupan modal (CAR) saat kredit tumbuh. Isi field ① dengan laba yang dapat dibagikan, yaitu dividen atau laba bersih dikurangi laba yang ditahan untuk pertumbuhan modal. D&A, CapEx, dan modal kerja isi 0. Lihat Damodaran (2012) tentang valuasi perusahaan jasa keuangan.',badges:{roe:'use',roic:'skip',gm:'skip',nm:'use',de:'skip',fcf:'skip'},notes:{roe:'ROE bank: target >15%. BCA: 18–22% konsisten.',roic:'⚠️ SKIP. Pakai ROA sebagai gantinya. ROA >1.5% = bank yang bagus. BCA: ~3%.',gm:'⚠️ SKIP. Pakai Net Interest Margin (NIM). NIM >5% = kuat untuk bank Indonesia.',nm:'',de:'⚠️ SKIP. Bank D/E 8–10× adalah NORMAL. Pakai CAR >18% dan NPL <2% sebagai pengganti.',fcf:'⚠️ SKIP. Monitor: Loan Growth, NPL trend, CASA ratio, dan Provision Coverage ratio.'}},
+  bank:{label:'Banking',drMin:11,drMax:13,drNote:'Bank Indonesia: discount rate 11–13% (country risk premium). Bank US/developed: 9–11%.',oeNote:'⚠️ Untuk bank, laba bersih tidak seluruhnya bisa diambil pemilik karena sebagian harus ditahan untuk menjaga rasio kecukupan modal (CAR) saat kredit tumbuh. Isi field ① dengan laba bersih seluruhnya dan isi ROE di Step 01; sistem menghitung sendiri laba yang dapat dibagikan = laba bersih × (1 − growth ÷ ROE). D&A, CapEx, dan modal kerja tidak dipakai. Lihat Damodaran (2012) tentang valuasi perusahaan jasa keuangan.',badges:{roe:'use',roic:'skip',gm:'skip',nm:'use',de:'skip',fcf:'skip'},notes:{roe:'ROE bank: target >15%. BCA: 18–22% konsisten.',roic:'⚠️ SKIP. Pakai ROA sebagai gantinya. ROA >1.5% = bank yang bagus. BCA: ~3%.',gm:'⚠️ SKIP. Pakai Net Interest Margin (NIM). NIM >5% = kuat untuk bank Indonesia.',nm:'',de:'⚠️ SKIP. Bank D/E 8–10× adalah NORMAL. Pakai CAR >18% dan NPL <2% sebagai pengganti.',fcf:'⚠️ SKIP. Monitor: Loan Growth, NPL trend, CASA ratio, dan Provision Coverage ratio.'}},
   insurance:{label:'Insurance',drMin:11,drMax:12,drNote:'Insurance: discount rate 11–12%. Bergantung pada investment yield dan underwriting discipline.',oeNote:'⚠️ Insurance: isi Net Income dari underwriting profit + investment income. D&A dan CapEx minimal — isi 0. WC isi negatif (premi diterima di muka).',badges:{roe:'use',roic:'skip',gm:'skip',nm:'mod',de:'skip',fcf:'skip'},notes:{roe:'',roic:'⚠️ SKIP. Pakai Combined Ratio. <95% = underwriting profit. >100% = underwriting loss.',gm:'⚠️ SKIP. Pakai Loss Ratio = Claims ÷ Premiums. <65% excellent. Loss + Expense = Combined Ratio.',nm:'Pisahkan underwriting profit dari investment income untuk analisis yang lebih akurat.',de:'⚠️ SKIP. Policy reserves bukan debt biasa. Pakai Risk-Based Capital (RBC) >200% per OJK.',fcf:'⚠️ SKIP. Pakai Float Growth + Investment Income Growth sebagai proxy kualitas bisnis.'}},
   fintech:{label:'Fintech',drMin:14,drMax:18,drNote:'Fintech: discount rate 14–18%. Sangat bergantung pada regulatory environment dan burn rate.',oeNote:'⚠️ Fintech pre-profit: isi Net Income negatif/kecil. Hasil Owner Earnings mungkin negatif — normal untuk growth stage.',badges:{roe:'mod',roic:'mod',gm:'mod',nm:'mod',de:'skip',fcf:'mod'},notes:{roe:'ROE tidak relevan jika masih rugi. Pakai Revenue Growth + Gross Margin trend sebagai proxy.',roic:'Pakai Take Rate (revenue/GMV) sebagai proxy moat. Take Rate stabil/naik = pricing power berkembang.',gm:'Gross margin fintech payment: 30–50%. Lending fintech: >60%. <30% = commodity play.',nm:'Normalized net margin setelah phase subsidi selesai. Cek unit economics per cohort.',de:'SKIP. Yang penting: Cash Runway (bulan) dan Burn Multiple (burn per ARR added).',fcf:'Pakai GMV Growth + Take Rate × GMV = Revenue trajectory sebagai leading indicator.'}},
   investment:{label:'Holding/Conglomerate',drMin:10,drMax:12,drNote:'Conglomerate: discount rate 10–12%. Sum-of-parts lebih relevan dari single consolidated DCF.',oeNote:'⚠️ Conglomerate: gunakan sum-of-parts approach. Hitung IV tiap bisnis terpisah, sum, minus holding discount 10–20%.',badges:{roe:'mod',roic:'mod',gm:'skip',nm:'mod',de:'use',fcf:'mod'},notes:{roe:'ROE konglomerat bisa misleading karena mix sektor. Lebih baik analisis tiap anak usaha terpisah.',roic:'Pakai ROIC per segmen. Segmen yang ROIC < WACC adalah value destroyer.',gm:'SKIP untuk consolidated. Analisis per segment karena margin sangat bervariasi antar bisnis.',nm:'Consolidated net margin perlu di-adjust untuk one-off gain/loss dari divestasi aset.',de:'',fcf:'Sum-of-parts FCF lebih akurat. Holding discount 15–20% dari sum IV adalah normal.'}},
@@ -914,6 +925,7 @@ function goTab(i){
 function onSectorChange(){
   const val=document.getElementById('biz-sector').value;
   S.sector=val;
+  const bb=document.getElementById('bank-box');if(bb)bb.style.display=val==='bank'?'block':'none';
   if(!val){clearSectorBadges();return;}
   const prof=SECTOR_PROFILES[val];
   if(!prof){clearSectorBadges();return;}
@@ -1020,6 +1032,7 @@ function updateMetrics(){
   // skor dihitung hanya dari metrik yang berlaku untuk sektor, lalu diskalakan ke 30
   ms=mx>0?Math.round(ms/mx*30):0;
   S.metricsScore=Math.min(30,ms);S.metricsMax=mx;
+  if(isBank())calcAll();
   const msel=document.getElementById('r-mscore');if(msel){msel.textContent=S.metricsScore+'/30';msel.style.color=ms>=20?'var(--green2)':ms>=12?'var(--gold)':'var(--red2)';}
   updateBQ();
 }
@@ -1053,6 +1066,34 @@ function updateMoat(){
   updateTicker();
 }
 
+document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('app-ver');if(e)e.textContent=APP_VERSION;});
+function loadBBCA(){
+  const set=(i,v)=>{const e=document.getElementById(i);if(e){e.value=v;}};
+  const sel=document.getElementById('biz-sector');if(sel){sel.value='bank';onSectorChange();}
+  set('m-roe',21.1);set('net-income',57537287);set('g1',9);set('g2',4);set('disc-rate',12);set('mkt-price',641000000);
+  const lt=document.getElementById('roe-lt');if(lt)lt.value='';
+  updateAll();
+}
+const APP_VERSION='v3 (Des 2026): mode bank — laba dibagikan otomatis';
+function isBank(){return S.sector==='bank';}
+function bankROE(){const e=document.getElementById('m-roe');return e?(parseFloat(e.value)||0)/100:0;}
+function bankROET(){const e=document.getElementById('roe-lt');const x=e?parseFloat(e.value):NaN;return isNaN(x)||x<=0?bankROE():x/100;}
+/* Satu fungsi nilai intrinsik untuk perhitungan utama dan tabel sensitivitas.
+   Bank: arus kas = laba bersih x (1 - g/ROE) (laba yang bisa dibagikan tanpa mengurangi rasio modal).
+   Terminal memakai payout sendiri = 1 - gT/ROE_T. Non-bank: owner earnings (oe0) tumbuh g. */
+function ivCalc(g,r,gT){
+  let oe0,pRatio=1;
+  if(isBank()){
+    const ni=parseFloat(document.getElementById('net-income').value)||0,roe=bankROE(),roeT=bankROET();
+    if(ni<=0||roe<=0||g>=roe||gT>=roeT)return null;
+    const p1=1-g/roe,pT=1-gT/roeT;oe0=ni*p1;pRatio=pT/p1;
+  }else{oe0=S.oe;if(!(oe0>0))return null;}
+  let dcf=0;const annual=[];
+  for(let t=1;t<=10;t++){const cf=oe0*Math.pow(1+g,t)/Math.pow(1+r,t);dcf+=cf;annual.push(parseFloat(cf.toFixed(2)));}
+  const tN=oe0*Math.pow(1+g,10)*(1+gT)*pRatio;
+  const term=r>gT?tN/((r-gT)*Math.pow(1+r,10)):oe0*Math.pow(1+g,10)*15*pRatio/Math.pow(1+r,10);
+  return {oe0,dcf,term,iv:dcf+term,annual};
+}
 function calcAll(){
   const v=id=>parseFloat(document.getElementById(id).value)||0;
   const ni=v('net-income'),dna=v('dna'),capex=v('capex'),wc=v('wc');
@@ -1063,6 +1104,12 @@ function calcAll(){
   const g2El=document.getElementById('g2-show');if(g2El)g2El.textContent=S.g2+'%';
   const drEl=document.getElementById('dr-show');if(drEl)drEl.textContent=S.dr+'%';
   S.oe=ni+dna-capex-wc;
+  if(isBank()){const roe0=bankROE();S.oe=(ni>0&&roe0>0&&S.g1/100<roe0)?ni*(1-S.g1/100/roe0):0;
+    const b1=document.getElementById('bk-p1'),b2=document.getElementById('bk-pt'),b3=document.getElementById('bk-msg');
+    const roeT=bankROET();
+    if(b1)b1.textContent=roe0>0?((1-S.g1/100/roe0)*100).toFixed(0)+'% dari laba bersih':'isi ROE di Step 01';
+    if(b2)b2.textContent=roeT>0?((1-S.g2/100/roeT)*100).toFixed(0)+'% dari laba bersih':'—';
+    if(b3)b3.textContent=(roe0>0&&S.g1/100>=roe0)?'Growth fase 1 harus lebih kecil dari ROE, kalau tidak laba yang bisa dibagikan jadi nol atau negatif.':'';}
   const niRaw=document.getElementById('net-income').value;
   const oeEl=document.getElementById('oe-val');if(oeEl)oeEl.textContent=niRaw!==''?fmtM(S.oe,1):'—';
   const cpct=ni>0?(capex/ni*100).toFixed(0):0;
@@ -1071,7 +1118,8 @@ function calcAll(){
   S.iv=0;S.ivDCF=0;S.ivTerm=0;S.annualDCF=null;
   const resetIV=()=>{['iv-total','iv-dcf','iv-term','iv-termpct'].forEach(i=>{const e=document.getElementById(i);if(e)e.textContent='—';});calcMOS();};
   if(niRaw===''){warn(msgs);resetIV();return;}
-  if(ni<=0)msgs.push('Net income nol atau negatif. Model DCF owner earnings tidak berlaku untuk perusahaan yang belum menghasilkan laba, sehingga nilai intrinsik tidak dihitung dan skor margin of safety = 0.');
+  if(isBank()&&ni>0&&bankROE()<=0)msgs.push('Mode bank: isi ROE di Step 01 dulu. Laba yang bisa dibagikan dihitung dari laba bersih × (1 − growth ÷ ROE).');
+  else if(ni<=0)msgs.push('Net income nol atau negatif. Model DCF owner earnings tidak berlaku untuk perusahaan yang belum menghasilkan laba, sehingga nilai intrinsik tidak dihitung dan skor margin of safety = 0.');
   else if(S.oe<=0)msgs.push('Owner earnings nol atau negatif setelah D&amp;A, CapEx, dan modal kerja. Nilai intrinsik tidak dapat dihitung.');
   if(capex<0||dna<0)msgs.push('D&amp;A dan CapEx diisi sebagai angka positif.');
   const mpRaw=document.getElementById('mkt-price').value;
@@ -1083,15 +1131,14 @@ function calcAll(){
   warn(msgs);
   if(ni<=0||S.oe<=0){resetIV();return;}
   const g=S.g1/100,r=S.dr/100,gT=S.g2/100;
-  S.ivDCF=0;const annual=[];
-  for(let t=1;t<=10;t++){const cf=S.oe*Math.pow(1+g,t)/Math.pow(1+r,t);S.ivDCF+=cf;annual.push(parseFloat(cf.toFixed(2)));}
-  const tN=S.oe*Math.pow(1+g,10)*(1+gT);
-  S.ivTerm=r>gT?tN/((r-gT)*Math.pow(1+r,10)):S.oe*Math.pow(1+g,10)*15/Math.pow(1+r,10);
+  const R=ivCalc(g,r,gT);if(!R){resetIV();return;}
+  const annual=R.annual;S.ivDCF=R.dcf;S.ivTerm=R.term;
   S.iv=S.ivDCF+S.ivTerm;S.annualDCF=annual;
   const ivEl=document.getElementById('iv-total');if(ivEl)ivEl.textContent=fmtM(S.iv,0);
   const ivdEl=document.getElementById('iv-dcf');if(ivdEl)ivdEl.textContent=fmtM(S.ivDCF,0);
   const ivtEl=document.getElementById('iv-term');if(ivtEl)ivtEl.textContent=fmtM(S.ivTerm,0);
   const ivpEl=document.getElementById('iv-termpct');if(ivpEl)ivpEl.textContent=(S.ivTerm/S.iv*100).toFixed(0)+'%';
+  const pl=document.getElementById('iv-plain');if(pl)pl.innerHTML='Nilai wajar <b>'+fmtM(S.iv,0)+'</b> = jumlah arus kas 10 tahun ke depan (<b>'+fmtM(S.ivDCF,0)+'</b>) + nilai setelah tahun ke-10 (<b>'+fmtM(S.ivTerm,0)+'</b>, yaitu '+(S.ivTerm/S.iv*100).toFixed(0)+'% dari total), semuanya dihitung mundur ke nilai hari ini dengan discount rate '+S.dr+'%. '+(S.ivTerm/S.iv>0.6?'Karena lebih dari separuh nilai berasal dari masa setelah tahun ke-10, hasilnya sensitif terhadap asumsi jangka panjang.':'');
   if(S.dcfInit)updateDCFChart(annual);
   calcMOS();updateTicker();
 }
@@ -1207,16 +1254,16 @@ function buildSensMatrix(){
   const thead=document.querySelector('.sens-tbl thead');if(thead)thead.innerHTML='<tr><th>Growth \\ Disc</th>'+discounts.map(d=>'<th'+(d===S.dr?' style="color:var(--gold)"':'')+'>'+d+'%</th>').join('')+'</tr>';
   const tbody=document.getElementById('sens-body');if(!tbody)return;
   tbody.innerHTML='';
-  if(!(S.oe>0)){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:16px;font-size:12px">Masukkan Owner Earnings di Step 03 dulu</td></tr>';return;}
+  if(!(S.oe>0)&&!isBank()){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:16px;font-size:12px">Masukkan Owner Earnings di Step 03 dulu</td></tr>';return;}
   const g2=S.g2/100;
   growths.forEach(g=>{
     const tr=document.createElement('tr');
     const th=document.createElement('th');th.textContent=g+'%';th.style.color=g===S.g1?'var(--gold)':'';tr.appendChild(th);
     discounts.forEach(d=>{
-      const gR=g/100,dR=d/100;let iv=0;
-      for(let t=1;t<=10;t++)iv+=S.oe*Math.pow(1+gR,t)/Math.pow(1+dR,t);
-      const tN=S.oe*Math.pow(1+gR,10)*(1+g2);iv+=dR>g2?tN/((dR-g2)*Math.pow(1+dR,10)):S.oe*Math.pow(1+gR,10)*15/Math.pow(1+dR,10);
+      const gR=g/100,dR=d/100;const RR=ivCalc(gR,dR,g2);
       const td=document.createElement('td');
+      if(!RR){td.textContent='n/a';td.style.background='rgba(30,42,63,.8)';tr.appendChild(td);return;}
+      const iv=RR.iv;
       const mos=S.mktPrice>0?(iv-S.mktPrice)/iv*100:null;
       td.textContent=fmtM(iv,0);
       if(d===S.dr&&g===S.g1){td.style.outline='2px solid var(--gold)';td.style.outlineOffset='-1px';}
@@ -1262,7 +1309,7 @@ function calcVerdict(){
   setRow(1,bq>=15?'✓ Dipahami':'✗ Kurang dipahami',bq+'/25',bq>=15);
   setRow(2,mo>=15?'✓ Economics solid':'✗ Economics lemah',mo+'/25',mo>=15);
   setRow(3,mg>=15?'✓ Manajemen kuat':'✗ Perlu evaluasi',mg+'/25',mg>=15);
-  setRow(4,ms>=17?'✓ Harga menarik':'✗ Harga terlalu tinggi',ms+'/25',ms>=17);
+  setRow(4,ms>=17?'✓ Harga menarik':(S.mos>0?'✗ Margin of safety tipis':'✗ Harga terlalu tinggi'),ms+'/25',ms>=17);
   const warnEl=document.getElementById('v-warning');if(warnEl)warnEl.style.display=(bq<12||mo<12||ms<10||mg<12)?'block':'none';
 }
 
