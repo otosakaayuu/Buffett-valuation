@@ -203,6 +203,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
   <div class="eyebrow">Step 01 · Business Profile</div>
   <div class="sec-title">Pahami bisnisnya terlebih dahulu</div>
   <div class="sec-desc">Pilih sektor terlebih dahulu — badge 🟢🟡🔴 akan muncul di tiap metrik untuk menunjukkan mana yang relevan, perlu dimodifikasi, atau di-skip untuk sektor tersebut.</div>
+  <div class="q-card" style="border-color:var(--gold)"><div class="q-text" style="font-style:normal">Mau mencoba cepat? Tombol ini mengisi seluruh contoh kasus BBCA (data laporan 2025) di semua tahap, sehingga Verdict langsung terlihat. Kamu tetap bisa mengubah isiannya.</div><div class="btn-row" style="margin-top:8px"><button class="btn btn-gold" type="button" onclick="loadBBCA()">Isi contoh BBCA (semua tahap)</button></div></div>
   <div class="q-card"><div class="q-text">"You only have to be able to evaluate companies within your circle of competence."</div><div class="q-attr">— Warren Buffett · Annual Letter 1996</div></div>
   <div class="field"><div class="field-hd"><span class="field-name">Nama Bisnis</span></div><input type="text" id="biz-name" placeholder="e.g. Bank BCA, GOTO, Adaro Energy..." oninput="updateAll()"></div>
   <div class="field">
@@ -1069,10 +1070,20 @@ function updateMoat(){
 document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('app-ver');if(e)e.textContent=APP_VERSION;});
 function loadBBCA(){
   const set=(i,v)=>{const e=document.getElementById(i);if(e){e.value=v;}};
+  set('biz-name','Bank BCA (BBCA)');
   const sel=document.getElementById('biz-sector');if(sel){sel.value='bank';onSectorChange();}
-  set('m-roe',21.1);set('net-income',57537287);set('g1',9);set('g2',4);set('disc-rate',12);set('mkt-price',641000000);
+  set('m-roe',21.1);set('m-nm',45);
+  set('net-income',57537287);set('g1',9);set('g2',4);set('disc-rate',12);set('mkt-price',641000000);
   const lt=document.getElementById('roe-lt');if(lt)lt.value='';
+  const on=['bq1','bq2','bq3','bq4','bq6','bq7','mq1','mq2','mq3','mq4','mq5','mc1','mc2','mc5'];
+  document.querySelectorAll('.chk-item').forEach(el=>{
+    const m=(el.getAttribute('onclick')||'').match(/tog\(this,'(\w+)'\)/);if(!m)return;
+    const want=on.indexOf(m[1])>=0;el.classList.toggle('on',want);S.checks[m[1]]=want;
+  });
+  set('pricing-power',10);set('retention',92);
+  [5,5,5,5,5,4].forEach((v,i)=>setStar(i,v));
   updateAll();
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 const APP_VERSION='v3 (Des 2026): mode bank — laba dibagikan otomatis';
 function isBank(){return S.sector==='bank';}
