@@ -203,7 +203,6 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
   <div class="eyebrow">Step 01 · Business Profile</div>
   <div class="sec-title">Pahami bisnisnya terlebih dahulu</div>
   <div class="sec-desc">Pilih sektor terlebih dahulu — badge 🟢🟡🔴 akan muncul di tiap metrik untuk menunjukkan mana yang relevan, perlu dimodifikasi, atau di-skip untuk sektor tersebut.</div>
-  <div class="q-card" style="border-color:var(--gold)"><div class="q-text" style="font-style:normal">Mau mencoba cepat? Tombol ini mengisi seluruh contoh kasus BBCA (data laporan 2025) di semua tahap, sehingga Verdict langsung terlihat. Kamu tetap bisa mengubah isiannya.</div><div class="btn-row" style="margin-top:8px"><button class="btn btn-gold" type="button" onclick="loadBBCA()">Isi contoh BBCA (semua tahap)</button></div></div>
   <div class="q-card"><div class="q-text">"You only have to be able to evaluate companies within your circle of competence."</div><div class="q-attr">— Warren Buffett · Annual Letter 1996</div></div>
   <div class="field"><div class="field-hd"><span class="field-name">Nama Bisnis</span></div><input type="text" id="biz-name" placeholder="e.g. Bank BCA, GOTO, Adaro Energy..." oninput="updateAll()"></div>
   <div class="field">
@@ -418,7 +417,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
     <div class="res-row"><span class="res-key">Terminal % of Total IV</span><span class="res-val" id="iv-termpct">—</span></div>
     <p id="iv-plain" style="font-size:12px;color:var(--dim);margin-top:8px"></p>
   </div>
-  <div class="btn-row"><button class="btn btn-gold" type="button" onclick="loadBBCA()">Isi contoh BBCA (data laporan 2025)</button></div>
+  
   <div class="chart-wrap"><div class="chart-title">📊 DCF Decomposition — Kontribusi Per Tahun</div><canvas id="dcf-chart" class="chart-canvas"></canvas></div>
   <div class="tip info"><strong>Buffett rule:</strong> Jika Terminal Value melebihi 75% dari total IV, kamu sedang membayar terlalu banyak untuk ekspektasi masa depan yang penuh ketidakpastian.</div>
   <div class="btn-row">
@@ -433,7 +432,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
   <div class="sec-title">Seberapa besar safety cushion-mu?</div>
   <div class="sec-desc">Konsep MOS dari Ben Graham, disempurnakan Buffett. Beli dengan diskon dari nilai intrinsik untuk memproteksi diri dari kesalahan analisis dan ketidakpastian masa depan.</div>
   <div class="q-card"><div class="q-text">Margin of safety: beli hanya ketika harga cukup jauh di bawah nilai intrinsik, sehingga kesalahan estimasi tidak langsung menjadi kerugian.</div><div class="q-attr">— Konsep Benjamin Graham, dirangkum penulis (bukan kutipan langsung)</div></div>
-  <div class="field"><div class="field-hd"><span class="field-name">Harga Pasar Saat Ini — Market Cap atau Enterprise Value (juta)</span></div><input type="number" id="mkt-price" placeholder="e.g. 600" oninput="calcMOS()"></div>
+  <div class="field"><div class="field-hd"><span class="field-name">Harga Pasar Saat Ini — Kapitalisasi Pasar (juta)</span></div><input type="number" id="mkt-price" placeholder="e.g. 600" oninput="calcMOS()"></div>
   <div class="card">
     <div class="res-row"><span class="res-key">Intrinsic Value (dari Step 03)</span><span class="res-val big" id="mos-iv" style="color:var(--gold)">—</span></div>
     <div class="res-row"><span class="res-key">Harga Pasar</span><span class="res-val big" id="mos-mkt">—</span></div>
@@ -853,6 +852,10 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
     </tbody>
   </table>
   <div class="tip danger" id="v-warning" style="display:none"><strong>⚠️ Buffett Warning:</strong> Satu atau lebih kriteria kritis tidak terpenuhi. Buffett lebih memilih tidak melakukan apa-apa daripada berinvestasi dalam sesuatu yang tidak memenuhi semua 4 kriteria ini.</div>
+  <div class="section-lbl">Cocokkan dengan contoh BBCA</div>
+  <div class="card"><div class="sec-desc" style="margin-bottom:10px">Sudah mengisi contoh BBCA dari lembar contoh? Tekan tombol di bawah untuk membandingkan isian dan hasilmu dengan hasil contoh (skor 73). Isianmu tidak diubah.</div>
+  <button class="btn btn-gold" type="button" onclick="cekBBCA()">Cocokkan hasil saya dengan contoh BBCA</button>
+  <div id="cek-bbca-out" style="margin-top:12px"></div></div>
   <button class="btn btn-gold" onclick="goTab(0)" style="margin-top:16px">Analisis Bisnis Baru →</button>
 </div>
 
@@ -1068,22 +1071,38 @@ function updateMoat(){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('app-ver');if(e)e.textContent=APP_VERSION;});
-function loadBBCA(){
-  const set=(i,v)=>{const e=document.getElementById(i);if(e){e.value=v;}};
-  set('biz-name','Bank BCA (BBCA)');
-  const sel=document.getElementById('biz-sector');if(sel){sel.value='bank';onSectorChange();}
-  set('m-roe',21.1);set('m-nm',45);
-  set('net-income',57537287);set('g1',9);set('g2',4);set('disc-rate',12);set('mkt-price',641000000);
-  const lt=document.getElementById('roe-lt');if(lt)lt.value='';
+function cekBBCA(){
+  const num=id=>{const e=document.getElementById(id);return e&&e.value!==''?parseFloat(e.value):NaN;};
+  const diffs=[];
+  const cmp=(name,got,exp,unit)=>{if(!(Math.abs(got-exp)<1e-9))diffs.push(name+': isianmu '+(isNaN(got)?'kosong':got.toLocaleString('id-ID')+(unit||''))+', contoh '+exp.toLocaleString('id-ID')+(unit||''));};
+  if(S.sector!=='bank')diffs.push('Sektor: isianmu bukan Banking, contoh Banking');
+  cmp('ROE',num('m-roe'),21.1,'%');cmp('Net margin',num('m-nm'),45,'%');
+  cmp('Laba bersih (juta)',num('net-income'),57537287);
+  cmp('Growth fase 1',num('g1'),9,'%');cmp('Terminal growth',num('g2'),4,'%');cmp('Discount rate',num('disc-rate'),12,'%');
+  cmp('Kapitalisasi pasar (juta)',num('mkt-price'),641000000);
+  cmp('Pricing power',num('pricing-power'),10);cmp('Retention rate',num('retention'),92,'%');
   const on=['bq1','bq2','bq3','bq4','bq6','bq7','mq1','mq2','mq3','mq4','mq5','mc1','mc2','mc5'];
-  document.querySelectorAll('.chk-item').forEach(el=>{
-    const m=(el.getAttribute('onclick')||'').match(/tog\(this,'(\w+)'\)/);if(!m)return;
-    const want=on.indexOf(m[1])>=0;el.classList.toggle('on',want);S.checks[m[1]]=want;
-  });
-  set('pricing-power',10);set('retention',92);
-  [5,5,5,5,5,4].forEach((v,i)=>setStar(i,v));
-  updateAll();
-  window.scrollTo({top:0,behavior:'smooth'});
+  const all=['bq1','bq2','bq3','bq4','bq5','bq6','bq7','mq1','mq2','mq3','mq4','mq5','mc1','mc2','mc3','mc4','mc5'];
+  const wrong=all.filter(k=>!!S.checks[k]!==(on.indexOf(k)>=0));
+  if(wrong.length){
+    const names=[];
+    document.querySelectorAll('.chk-item').forEach(el=>{const m=(el.getAttribute('onclick')||'').match(/tog\(this,'(\w+)'\)/);if(m&&wrong.indexOf(m[1])>=0){const t=el.querySelector('.chk-title');names.push((t?t.textContent:m[1]).trim());}});
+    diffs.push('Centang berbeda ('+wrong.length+'): '+names.join('; '));
+  }
+  const stars=[5,5,5,5,5,4];
+  if(stars.some((v,i)=>S.stars[i]!==v))diffs.push('Bintang manajemen: isianmu '+S.stars.join(', ')+', contoh '+stars.join(', '));
+  const tot=document.getElementById('t-total');const mine=tot?tot.textContent:'—';
+  const ivT=S.iv>0?(S.iv/1e6).toLocaleString('id-ID',{maximumFractionDigits:1}):'—';
+  const mosT=S.mos==null?'—':S.mos.toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
+  let h='<div class="res-row"><span class="res-key">Hasilmu</span><span class="res-val">Skor '+mine+' · Nilai wajar Rp'+ivT+' T · MOS '+mosT+'</span></div>'+
+        '<div class="res-row"><span class="res-key">Contoh BBCA</span><span class="res-val">Skor 73/100 · Nilai wajar Rp747,1 T · MOS 14,2%</span></div>';
+  if(!diffs.length){
+    const ok=mine==='73/100';
+    h+='<div class="tip" style="margin-top:10px"><strong>'+(ok?'✓ Cocok.':'Isianmu sama dengan contoh, tetapi skor berbeda.')+'</strong> '+(ok?'Semua isianmu sama dengan contoh BBCA dan hasilnya sama.':'Muat ulang halaman (Ctrl+F5) lalu coba lagi; kamu mungkin memakai versi lama.')+'</div>';
+  }else{
+    h+='<div class="tip danger" style="margin-top:10px"><strong>Ada '+diffs.length+' isian yang berbeda dari contoh:</strong><br>'+diffs.map(d=>'• '+d).join('<br>')+'<br>Perbaiki isian tersebut bila ingin hasil yang sama persis dengan contoh.</div>';
+  }
+  const box=document.getElementById('cek-bbca-out');if(box)box.innerHTML=h;
 }
 const APP_VERSION='v3 (Des 2026): mode bank — laba dibagikan otomatis';
 function isBank(){return S.sector==='bank';}
